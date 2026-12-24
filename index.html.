@@ -69,6 +69,7 @@ gap:10px
 <body>
 
 <h1>Invest Control</h1>
+<p style="color:yellow;font-size:20px">ПРОВЕРКА СТРАНИЦЫ 123</p>
 <p class="muted">Управление инвестициями</p>
 
 <div class="card">
