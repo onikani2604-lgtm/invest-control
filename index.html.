@@ -3,26 +3,26 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Invest Control</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:20px}
-h1{font-size:27px;margin-bottom:5px}
-.sub{color:#9caec5;margin-bottom:25px}
+body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial,sans-serif}
+h1{font-size:29px;margin-bottom:5px}
+.sub{color:#9caec5;margin-bottom:22px}
 .card{background:#1d2b40;padding:18px;border-radius:16px;margin-bottom:16px}
 .label{color:#9caec5;font-size:13px}
-.value{font-size:28px;font-weight:bold;margin-top:8px}
-input,select,button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;font-size:16px}
-input,select{background:#101827;color:white;border:1px solid #40516a}
-button{background:#38bdf8;color:#102033;font-weight:bold;cursor:pointer}
-.secondary{background:#33445c;color:white}
+.value{font-size:27px;font-weight:bold;margin:9px 0}
+input,button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;font-size:16px}
+input{background:#101827;color:white;border:1px solid #40516a}
+button{background:#38bdf8;color:#102033;font-weight:bold}
 .item{border-bottom:1px solid #40516a;padding:12px 0}
+.secondary{background:#33445c;color:white}
 .green{color:#4ade80}
-.red{color:#fb7185}
 </style>
 </head>
 <body>
+
 <h1>Invest Control</h1>
 <div class="sub">Твой личный инвестиционный помощник</div>
 
@@ -33,10 +33,10 @@ button{background:#38bdf8;color:#102033;font-weight:bold;cursor:pointer}
 </div>
 
 <div class="card">
-<h3>Добавить покупку</h3>
-<input id="asset" placeholder="Название актива (например, BTC)">
+<h3>Добавить инвестицию</h3>
+<input id="asset" placeholder="Название актива (BTC, USDT, акции)">
 <input id="amount" type="number" placeholder="Сумма покупки в ₽">
-<input id="price" type="number" placeholder="Цена покупки за единицу">
+<input id="price" type="number" placeholder="Цена покупки">
 <button onclick="addAsset()">Добавить в портфель</button>
 </div>
 
@@ -46,45 +46,77 @@ button{background:#38bdf8;color:#102033;font-weight:bold;cursor:pointer}
 </div>
 
 <div class="card">
-<h3>Инвестиционный план</h3>
-<div class="label">Рекомендуемая сумма инвестиций</div>
+<h3>Мой инвестиционный план</h3>
+<div class="label">Ежемесячные инвестиции</div>
 <div class="value">5 000 – 20 000 ₽</div>
-<div class="label">Частота анализа: ежедневно</div>
+<div class="label">Анализ рынка: ежедневно</div>
+<p class="green">Стратегия: умеренная</p>
+</div>
+
+<div class="card">
+<h3>Моя цель</h3>
+<div class="value">Создать капитал</div>
+<div class="label">Регулярно пополняй портфель и следи за результатами.</div>
 </div>
 
 <script>
 let portfolio=JSON.parse(localStorage.getItem('investPortfolio')||'[]');
 
-function render(){
-let total=portfolio.reduce((s,a)=>s+a.amount,0);
-document.getElementById('total').textContent=total.toLocaleString('ru-RU')+' ₽';
-let el=document.getElementById('portfolio');
-el.innerHTML='';
-if(!portfolio.length){el.textContent='Пока нет покупок';return;}
-portfolio.forEach((a,i)=>{
-let div=document.createElement('div');
-div.className='item';
-div.innerHTML='<b>'+a.asset.replace(/[<>]/g,'')+'</b><br>'+a.amount.toLocaleString('ru-RU')+' ₽ <button class="secondary" onclick="removeAsset('+i+')">Удалить</button>';
-el.appendChild(div);
-});
+function save(){
+localStorage.setItem('investPortfolio',JSON.stringify(portfolio));
+render();
 }
+
 function addAsset(){
 let asset=document.getElementById('asset').value.trim();
 let amount=Number(document.getElementById('amount').value);
 let price=Number(document.getElementById('price').value);
-if(!asset||amount<5000||amount>20000||!price){alert('Введите актив, сумму от 5 000 до 20 000 ₽ и цену покупки');return;}
+
+if(!asset||amount<5000||amount>20000||price<=0){
+alert('Введите актив, сумму от 5 000 до 20 000 ₽ и цену покупки');
+return;
+}
+
 portfolio.push({asset,amount,price});
-localStorage.setItem('investPortfolio',JSON.stringify(portfolio));
 document.getElementById('asset').value='';
 document.getElementById('amount').value='';
 document.getElementById('price').value='';
-render();
+save();
 }
+
 function removeAsset(i){
 portfolio.splice(i,1);
-localStorage.setItem('investPortfolio',JSON.stringify(portfolio));
-render();
+save();
 }
+
+function render(){
+let total=portfolio.reduce((s,a)=>s+a.amount,0);
+document.getElementById('total').textContent=total.toLocaleString('ru-RU')+' ₽';
+
+let el=document.getElementById('portfolio');
+el.innerHTML='';
+
+if(!portfolio.length){
+el.textContent='Пока нет покупок';
+return;
+}
+
+portfolio.forEach((a,i)=>{
+let div=document.createElement('div');
+div.className='item';
+let name=document.createElement('b');
+name.textContent=a.asset;
+let info=document.createElement('div');
+info.textContent=a.amount.toLocaleString('ru-RU')+' ₽ · Цена: '+a.price;
+let del=document.createElement('button');
+del.className='secondary';
+del.textContent='Удалить';
+del.onclick=()=>removeAsset(i);
+div.append(name,info,del);
+el.appendChild(div);
+});
+}
+
 render();
 </script>
 </body>
