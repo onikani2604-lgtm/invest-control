@@ -102,7 +102,28 @@ return;
 }
 
 portfolio.forEach((a,i)=>{
+let div=document
+portfolio.forEach((a,i)=>{
 let div=document.createElement('div');
+div.className='item';
+let name=document.createElement('b');
+name.textContent=a.asset;
+let info=document.createElement('div');
+info.textContent=a.amount.toLocaleString('ru-RU')+' ₽ · Цена: '+a.price;
+let del=document.createElement('button');
+del.className='secondary';
+del.textContent='Удалить';
+del.onclick=()=>removeAsset(i);
+div.append(name,info,del);
+el.appendChild(div);
+});
+}
+
+render();
+</script>
+</body>
+</html>
+.createElement('div');
 div.className='item';
 let name=document.createElement('b');
 name.textContent=a.asset;
